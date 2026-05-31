@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Session и Cookies</title>
+</head>
+<body>
+    <h1>Данные session и cookies</h1>
+
+    <h2>Session</h2>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Ключ</th>
+            <th>Значение</th>
+        </tr>
+
+        {% for key, value in session_data.items %}
+        <tr>
+            <td>{{ key }}</td>
+            <td>{{ value }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Cookies</h2>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Ключ</th>
+            <th>Значение</th>
+        </tr>
+
+        {% for key, value in cookie_data.items %}
+        <tr>
+            <td>{{ key }}</td>
+            <td>{{ value }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p>
+        <a href="{% url 'clear_session_cookie' %}">
+            Очистить session и cookie
+        </a>
+    </p>
+
+    <p>
+        <a href="{% url 'book_list' %}">
+            Назад к каталогу
+        </a>
+    </p>
+</body>
+</html>

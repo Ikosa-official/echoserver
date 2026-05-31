@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+</head>
+<body>
+    <h1>Регистрация</h1>
+
+    {% if form.errors %}
+        <ul style="color: red;">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <ul id="js-errors" style="color: red;"></ul>
+
+    <form method="post" id="register-form">
+        {% csrf_token %}
+
+        <p>
+            <label for="id_login">Логин:</label>
+            {{ form.login }}
+            <span id="login-check"></span>
+        </p>
+
+        <p>
+            <label for="id_password">Пароль:</label>
+            {{ form.password }}
+        </p>
+
+        <p>
+            <label for="id_email">Электронная почта:</label>
+            {{ form.email }}
+        </p>
+
+        <button type="submit" id="submit-btn">Зарегистрироваться</button>
+    </form>
+
+    <p>
+        <a href="{% url 'login' %}">Уже есть аккаунт? Войти</a>
+    </p>
+
+    <p>
+        <a href="{% url 'book_list' %}">Назад к каталогу</a>
+    </p>
+
+    <script>
+        const form = document.getElementById('register-form');
+        const loginInput = document.getElementById('id_login');
+        const passwordInput = document.getElementById('id_password');
+        const emailInput = document.getElementById('id_email');
+        const errorsList = document.getElementById('js-errors');
+        const loginCheck = document.getElementById('login-check');
+
+        let loginAvailable = false;
+
+        function showErrors(errors) {
+            errorsList.innerHTML = '';
+
+            errors.forEach(function(error) {
+                const li = document.createElement('li');
+                li.textContent = error;
+                errorsList.appendChild(li);
+            });
+        }
+
+        function validateEmail(email) {
+            const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return pattern.test(email);
+        }
+
+        function validateForm() {
+            const errors = [];
+
+            const login = loginInput.value.trim();
+            const password = passwordInput.value.trim();
+            const email = emailInput.value.trim();
+
+            if (login.length === 0) {
+                errors.push('Введите логин.');
+            }
+
+            if (!loginAvailable) {
+                errors.push('Проверьте, что логин свободен.');
+            }
+
+            if (password.length < 6) {
+                errors.push('Пароль должен содержать не менее 6 символов.');
+            }
+
+            if (!validateEmail(email)) {
+                errors.push('Введите корректный адрес электронной почты.');
+            }
+
+            showErrors(errors);
+            return errors.length === 0;
+        }
+
+        loginInput.addEventListener('input', function() {
+            const login = loginInput.value.trim();
+
+            loginAvailable = false;
+            loginCheck.textContent = '';
+
+            if (login.length === 0) {
+                return;
+            }
+
+            fetch("{% url 'ajax_check_login' %}?login=" + encodeURIComponent(login))
+                .then(response => response.json())
+                .then(data => {
+                    loginAvailable = data.available;
+                    loginCheck.textContent = data.message;
+
+                    if (data.available) {
+                        loginCheck.style.color = 'green';
+                    } else {
+                        loginCheck.style.color = 'red';
+                    }
+                });
+        });
+
+        form.addEventListener('submit', function(event) {
+            if (!validateForm()) {
+                event.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

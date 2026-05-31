@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заказы</title>
+</head>
+<body>
+    <h1>Мои заказы</h1>
+
+    {% if orders %}
+        {% for order in orders %}
+            <h2>Заказ №{{ order.id }}</h2>
+
+            <p>
+                Дата заказа: {{ order.created_at }}
+            </p>
+
+            <p>
+                Общая стоимость: <b>{{ order.total_price }}</b>
+            </p>
+
+            <table border="1" cellpadding="8" cellspacing="0">
+                <tr>
+                    <th>Книга</th>
+                    <th>Автор</th>
+                    <th>Цена</th>
+                    <th>Количество</th>
+                    <th>Стоимость</th>
+                </tr>
+
+                {% for item in order.items.all %}
+                <tr>
+                    <td>{{ item.book.title }}</td>
+                    <td>{{ item.book.author }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.get_total }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <hr>
+        {% endfor %}
+    {% else %}
+        <p>Заказов пока нет.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'book_list' %}">Назад к каталогу</a>
+    </p>
+</body>
+</html>

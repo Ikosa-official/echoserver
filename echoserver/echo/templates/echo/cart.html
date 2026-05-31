@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина</title>
+</head>
+<body>
+    <h1>Корзина пользователя {{ current_user.login }}</h1>
+
+    {% if cart_items %}
+        <table border="1" cellpadding="8" cellspacing="0">
+            <tr>
+                <th>Название</th>
+                <th>Автор</th>
+                <th>Цена</th>
+                <th>Количество</th>
+                <th>Стоимость</th>
+                <th>Действие</th>
+            </tr>
+
+            {% for item in cart_items %}
+            <tr>
+                <td>{{ item.book.title }}</td>
+                <td>{{ item.book.author }}</td>
+                <td>{{ item.book.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.item_total }}</td>
+                <td>
+                    <a href="{% url 'remove_from_cart' item.book.id %}">Удалить из корзины</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h2>Итоговая стоимость: {{ total_price }}</h2>
+
+        <p>
+            <a href="{% url 'checkout' %}">Оформить заказ</a>
+        </p>
+
+        <p>
+            <a href="{% url 'clear_cart' %}">Очистить корзину</a>
+        </p>
+    {% else %}
+        <p>Корзина пуста.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'book_list' %}">Назад к каталогу</a>
+    </p>
+</body>
+</html>
